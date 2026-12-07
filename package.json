@@ -1,0 +1,17 @@
+{
+  "name": "payjoint",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PayJoint local-first invoice studio with verified Paystack payments",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0"
+  }
+}

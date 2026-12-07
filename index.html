@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayJoint</title>
+    <meta name="description" content="Create clean invoices and receipts for your business in naira. Print or save as PDF. Free, private, works offline.">
+    <meta name="theme-color" content="#0b6b3a">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6b3a'/%3E%3Cpath d='M20 14h18l8 8v28H20z' fill='%23fff'/%3E%3Cpath d='M38 14v8h8' fill='%23cfe6d8'/%3E%3Cpath d='M26 32h14M26 38h14M26 44h9' stroke='%230b6b3a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-locked">
+    <div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div id="authLanding" class="auth-shell">
+            <section class="auth-brand">
+                <p class="auth-kicker">DOCUMENT STUDIO</p>
+                <h2>PayJoint</h2>
+                <p>Create polished invoices and receipts for your business.</p>
+            </section>
+            <section class="auth-card">
+                <div class="auth-tabs" aria-label="Account options">
+                    <button type="button" id="loginTab" class="auth-tab active">Sign in</button>
+                    <button type="button" id="createTab" class="auth-tab">Create account</button>
+                </div>
+
+                <form id="loginForm" class="auth-form">
+                    <h3 id="authTitle">Welcome back</h3>
+                    <p class="auth-intro">We’ll email a 7-digit sign-in code to verify your address.</p>
+                    <label for="loginEmail">Email</label>
+                    <input id="loginEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required placeholder="you@example.com">
+                    <p id="loginError" class="auth-error" role="alert"></p>
+                    <button type="submit" class="auth-submit">Email me a 7-digit code</button>
+                </form>
+
+                <form id="createForm" class="auth-form" hidden>
+                    <h3>Create your account</h3>
+                    <p class="auth-intro">We’ll verify your email and create your PayJoint account with a 7-digit code.</p>
+                    <label for="createName">Full name</label>
+                    <input id="createName" type="text" autocomplete="name" required placeholder="Your name">
+                    <label for="createEmail">Email</label>
+                    <input id="createEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required placeholder="you@example.com">
+                    <p id="createError" class="auth-error" role="alert"></p>
+                    <button type="submit" class="auth-submit">Create account and email a 7-digit code</button>
+                </form>
+
+                <button type="button" id="showOtpBtn" class="auth-alt-action" hidden>Have a 7-digit code? Enter it</button>
+                <form id="otpForm" class="auth-form otp-form" hidden>
+                    <h3>Verify with your email code</h3>
+                    <p class="auth-intro">Enter the 7-digit code from your email.</p>
+                    <label for="otpEmail">Email address</label>
+                    <input id="otpEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required placeholder="you@example.com">
+                    <label for="otpCode">7-digit verification code</label>
+                    <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{7}" minlength="7" maxlength="7" required placeholder="1234567">
+                    <p id="otpError" class="auth-error" role="alert"></p>
+                    <button type="submit" class="auth-submit">Verify code and sign in</button>
+                    <button type="button" id="hideOtpBtn" class="auth-alt-action">Back to email sign-in</button>
+                </form>
+            </section>
+        </div>
+        <div id="signedOutScreen" class="auth-shell signed-out-shell" hidden>
+            <section class="auth-brand signed-out-brand">
+                <p class="auth-kicker">PAYJOINT ACCOUNT</p>
+                <h2>Thank you</h2>
+                <p>We’re glad you chose PayJoint to make your business paperwork easier.</p>
+            </section>
+            <section class="signed-out-card" aria-labelledby="signedOutTitle">
+                <p class="auth-kicker">SIGNED OUT SECURELY</p>
+                <h3 id="signedOutTitle">Thank you for choosing PayJoint</h3>
+                <p class="signed-out-intro">How was your experience with us? Choose a star rating.</p>
+                <fieldset class="rating-fieldset">
+                    <legend>Rate your experience</legend>
+                    <div class="rating-stars" role="group" aria-label="Rate PayJoint from 1 to 5 stars">
+                        <button type="button" class="rating-star" data-rating="1" aria-label="1 star" aria-pressed="false">★</button>
+                        <button type="button" class="rating-star" data-rating="2" aria-label="2 stars" aria-pressed="false">★</button>
+                        <button type="button" class="rating-star" data-rating="3" aria-label="3 stars" aria-pressed="false">★</button>
+                        <button type="button" class="rating-star" data-rating="4" aria-label="4 stars" aria-pressed="false">★</button>
+                        <button type="button" class="rating-star" data-rating="5" aria-label="5 stars" aria-pressed="false">★</button>
+                    </div>
+                    <p id="ratingFeedback" class="rating-feedback" aria-live="polite">Select a rating from 1 to 5 stars.</p>
+                </fieldset>
+                <button type="button" id="signInAgainBtn" class="auth-submit">Sign in again</button>
+            </section>
+        </div>
+    </div>
+    <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite" aria-busy="true" hidden>
+        <div class="loading-content">
+            <div class="loading-mark" aria-hidden="true"><span></span></div>
+            <p class="auth-kicker">PAYJOINT WORKSPACE</p>
+            <h2>Getting things ready</h2>
+            <p>Preparing your documents and settings…</p>
+            <div class="loading-track" aria-hidden="true"><span></span></div>
+        </div>
+    </div>
+    <div id="updateDialog" class="modal-backdrop" hidden>
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+            <div class="modal-top">
+                <div>
+                    <p class="eyebrow">WHAT'S NEW</p>
+                    <h2 id="updateTitle">PayJoint updates</h2>
+                </div>
+                <button type="button" class="modal-close" data-close-dialog aria-label="Close updates">×</button>
+            </div>
+            <ul class="update-list">
+                <li><strong>Choose your look.</strong> Nine invoice and receipt layouts, plus custom color palettes.</li>
+                <li><strong>Plan dates clearly.</strong> A custom calendar makes document and due dates easier to pick.</li>
+                <li><strong>Work faster.</strong> Reuse customers, duplicate documents, and back up your workspace.</li>
+                <li><strong>Premium credits.</strong> Choose a one-month plan and securely receive credits after verified payment.</li>
+            </ul>
+            <button type="button" class="secondary modal-done" data-close-dialog>Done</button>
+        </section>
+    </div>
+    <div id="premiumDialog" class="modal-backdrop" hidden>
+        <section class="modal-card premium-card" role="dialog" aria-modal="true" aria-labelledby="premiumTitle">
+            <div class="modal-top">
+                <div>
+                    <p class="eyebrow">PAYJOINT PREMIUM</p>
+                    <h2 id="premiumTitle">Choose a monthly plan</h2>
+                </div>
+                <button type="button" class="modal-close" data-close-dialog aria-label="Close Premium plans">×</button>
+            </div>
+            <p id="premiumCredits" class="credits-summary">Your credits: —</p>
+            <div id="premiumPlans" class="plan-list" aria-live="polite">
+                <p class="muted">Loading plans…</p>
+            </div>
+            <p id="premiumMessage" class="modal-message" role="status" aria-live="polite"></p>
+            <p class="payment-note">Payments are verified by Paystack before credits are added. Credits remain in your account; Premium access renews for one month per purchase.</p>
+        </section>
+    </div>
+
+    <header class="no-print">
+        <div class="header-inner">
+            <a class="brand-lockup" href="#documentPanel" aria-label="PayJoint workspace">
+                <span class="brand-mark" aria-hidden="true">PJ</span>
+                <span class="brand-copy">
+                    <span class="eyebrow">Document Studio</span>
+                    <h1>PayJoint</h1>
+                    <span class="tagline">Your business paperwork, beautifully handled.</span>
+                </span>
+            </a>
+            <nav class="header-nav" aria-label="Main navigation">
+                <a href="#documentPanel">Workspace</a>
+                <a href="#historyPanel">Documents</a>
+                <button type="button" id="previewDocumentBtn" class="header-tool preview-document-btn">Preview document</button>
+                <button type="button" id="headerNewBtn" class="header-new">+ New document</button>
+                <button type="button" id="updateBtn" class="header-tool">Update</button>
+                <button type="button" id="premiumBtn" class="premium-button">Premium</button>
+                <span id="creditsBadge" class="credits-badge" hidden></span>
+                <button type="button" id="logoutBtn" class="account-button" hidden>Sign out</button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="studio-heading no-print">
+        <div>
+            <p class="eyebrow">YOUR PAYJOINT WORKSPACE</p>
+            <h2>Your work deserves a polished finish.</h2>
+            <p>Build invoices and receipts that look like you, then preview them before they go out.</p>
+        </div>
+        <div class="workspace-badge"><span></span> PRIVATE WORKSPACE</div>
+    </section>
+
+    <section id="dashboardSummary" class="dashboard-summary no-print" aria-labelledby="dashboardTitle">
+        <div class="dashboard-summary-heading">
+            <div>
+                <p class="eyebrow">PAYJOINT PULSE</p>
+                <h2 id="dashboardTitle">Your business, at a glance</h2>
+            </div>
+            <p class="muted">See what you've billed, what's been paid, and what needs a follow-up.</p>
+        </div>
+        <div class="dashboard-metrics" aria-live="polite">
+            <article class="dashboard-metric">
+                <span>Total invoiced</span>
+                <strong id="invoicedTotal">₦0</strong>
+                <small id="invoiceCount">0 invoices</small>
+            </article>
+            <article class="dashboard-metric">
+                <span>Paid against invoices</span>
+                <strong id="paidTotal">₦0</strong>
+                <small>Payments recorded on saved invoices</small>
+            </article>
+            <article class="dashboard-metric dashboard-metric-overdue">
+                <span>Overdue balance</span>
+                <strong id="overdueTotal">₦0</strong>
+                <small id="overdueCount">0 overdue invoices</small>
+            </article>
+        </div>
+    </section>
+
+    <div class="layout">
+        <aside class="workflow-rail no-print" aria-label="Document workflow">
+            <p class="rail-title">WORKFLOW</p>
+            <a href="#documentPanel"><span class="rail-number">01</span><span>Document</span></a>
+            <a href="#businessPanel"><span class="rail-number">02</span><span>Your business</span></a>
+            <a href="#clientPanel"><span class="rail-number">03</span><span>Customer</span></a>
+            <a href="#stylePanel"><span class="rail-number">04</span><span>Look &amp; feel</span></a>
+            <a href="#itemsPanel"><span class="rail-number">05</span><span>Line items</span></a>
+            <a href="#paymentPanel"><span class="rail-number">06</span><span>Payment</span></a>
+            <div class="rail-divider"></div>
+            <a href="#actionsPanel"><span class="rail-number">07</span><span>Finish &amp; export</span></a>
+            <a href="#historyPanel"><span class="rail-number">08</span><span>Document history</span></a>
+            <div class="rail-note">
+                <span class="rail-note-icon" aria-hidden="true">✦</span>
+                <p>Your workspace stays on this device.</p>
+            </div>
+        </aside>
+
+        <!-- ============ FORM ============ -->
+        <div id="formArea" class="no-print">
+
+            <section id="documentPanel" class="panel">
+                <h2><span class="panel-step" aria-hidden="true">01</span>Document</h2>
+                <p class="panel-intro">Start with a clear reference number and dates that keep everyone in sync.</p>
+                <div class="grid2">
+                    <div>
+                        <label for="docType">Type</label>
+                        <select id="docType">
+                            <option value="invoice">Invoice (asking for payment)</option>
+                            <option value="receipt">Receipt (payment received)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="docNumber">Number</label>
+                        <input id="docNumber" type="text">
+                    </div>
+                    <div>
+                        <label for="docDateTrigger">Date</label>
+                        <div class="date-picker">
+                            <input id="docDate" type="date" hidden aria-hidden="true">
+                            <button type="button" id="docDateTrigger" class="date-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="docDateCalendar">
+                                <span id="docDateDisplay">Choose a date</span><span class="date-calendar-icon" aria-hidden="true"></span>
+                            </button>
+                            <div id="docDateCalendar" class="calendar-popover" role="dialog" aria-label="Choose document date" hidden>
+                                <div class="calendar-header">
+                                    <button type="button" id="docDatePrevious" class="calendar-nav" aria-label="Previous month">&lsaquo;</button>
+                                    <h3 id="docDateMonth" class="calendar-month"></h3>
+                                    <button type="button" id="docDateNext" class="calendar-nav" aria-label="Next month">&rsaquo;</button>
+                                </div>
+                                <div class="calendar-weekdays" aria-hidden="true">
+                                    <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                                </div>
+                                <div id="docDateDays" class="calendar-days" role="grid"></div>
+                                <div class="calendar-footer">
+                                    <button type="button" id="docDateToday" class="calendar-utility">Today</button>
+                                    <button type="button" id="docDateClear" class="calendar-utility">Clear</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="dueRow">
+                        <label for="docDueTrigger">Due date (optional)</label>
+                        <div class="date-picker align-right">
+                            <input id="docDue" type="date" hidden aria-hidden="true">
+                            <button type="button" id="docDueTrigger" class="date-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="docDueCalendar">
+                                <span id="docDueDisplay">Choose a date</span><span class="date-calendar-icon" aria-hidden="true"></span>
+                            </button>
+                            <div id="docDueCalendar" class="calendar-popover" role="dialog" aria-label="Choose due date" hidden>
+                                <div class="calendar-header">
+                                    <button type="button" id="docDuePrevious" class="calendar-nav" aria-label="Previous month">&lsaquo;</button>
+                                    <h3 id="docDueMonth" class="calendar-month"></h3>
+                                    <button type="button" id="docDueNext" class="calendar-nav" aria-label="Next month">&rsaquo;</button>
+                                </div>
+                                <div class="calendar-weekdays" aria-hidden="true">
+                                    <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                                </div>
+                                <div id="docDueDays" class="calendar-days" role="grid"></div>
+                                <div class="calendar-footer">
+                                    <button type="button" id="docDueToday" class="calendar-utility">Today</button>
+                                    <button type="button" id="docDueClear" class="calendar-utility">Clear</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="methodRow" hidden>
+                        <label for="payMethod">Payment method</label>
+                        <select id="payMethod">
+                            <option>Cash</option>
+                            <option selected>Bank transfer</option>
+                            <option>POS</option>
+                            <option>Cheque</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section id="businessPanel" class="panel">
+                <h2><span class="panel-step" aria-hidden="true">02</span>Your business</h2>
+                <p class="panel-intro">Add your details once; PayJoint keeps them ready for your next document.</p>
+                <label for="bizName">Business name</label>
+                <input id="bizName" type="text" placeholder="Your business name" autocomplete="off">
+                <label for="bizAddress">Address</label>
+                <textarea id="bizAddress" rows="2" placeholder="Street, city, state"></textarea>
+                <div class="grid2">
+                    <div>
+                        <label for="bizPhone">Phone</label>
+                        <input id="bizPhone" type="tel" placeholder="08012345678">
+                    </div>
+                    <div>
+                        <label for="bizEmail">Email</label>
+                        <input id="bizEmail" type="email" placeholder="you@example.com">
+                    </div>
+                </div>
+                <label for="bizLogo">Logo (optional)</label>
+                <input id="bizLogo" type="file" accept="image/*">
+                <button type="button" id="removeLogoBtn" class="small secondary" hidden>Remove logo</button>
+            </section>
+
+            <section id="clientPanel" class="panel">
+                <h2 id="clientTitle"><span class="panel-step" aria-hidden="true">03</span><span id="clientTitleText">Bill to</span></h2>
+                <p class="panel-intro">Make it clear who this document is for and how to reach them.</p>
+                <label for="clientPreset">Reuse saved customer</label>
+                <select id="clientPreset" disabled>
+                    <option value="">No saved customers yet</option>
+                </select>
+                <label for="clientName">Customer name</label>
+                <input id="clientName" type="text" placeholder="Customer or company name" autocomplete="off">
+                <label for="clientAddress">Address (optional)</label>
+                <textarea id="clientAddress" rows="2"></textarea>
+                <label for="clientPhone">Phone (optional)</label>
+                <input id="clientPhone" type="tel">
+                <label for="clientEmail">Email (optional)</label>
+                <input id="clientEmail" type="email" inputmode="email" autocomplete="email">
+            </section>
+
+            <section id="stylePanel" class="panel">
+                <h2><span class="panel-step" aria-hidden="true">04</span>Choose your palette</h2>
+                <p class="panel-intro">Choose colors and a layout that feel like your business, not a template.</p>
+                <fieldset class="theme-picker">
+                    <legend class="sr-only">Document color palette</legend>
+                    <div class="theme-grid">
+                        <label class="theme-choice is-selected">
+                            <input type="radio" name="docTheme" value="forest" checked>
+                            <span class="theme-swatch" data-palette="forest" aria-hidden="true"></span>
+                            <span>Forest</span>
+                        </label>
+                        <label class="theme-choice">
+                            <input type="radio" name="docTheme" value="ocean">
+                            <span class="theme-swatch" data-palette="ocean" aria-hidden="true"></span>
+                            <span>Ocean</span>
+                        </label>
+                        <label class="theme-choice">
+                            <input type="radio" name="docTheme" value="terracotta">
+                            <span class="theme-swatch" data-palette="terracotta" aria-hidden="true"></span>
+                            <span>Terracotta</span>
+                        </label>
+                        <label class="theme-choice">
+                            <input type="radio" name="docTheme" value="plum">
+                            <span class="theme-swatch" data-palette="plum" aria-hidden="true"></span>
+                            <span>Plum</span>
+                        </label>
+                        <label class="theme-choice">
+                            <input type="radio" name="docTheme" value="midnight">
+                            <span class="theme-swatch" data-palette="midnight" aria-hidden="true"></span>
+                            <span>Midnight</span>
+                        </label>
+                        <label class="theme-choice">
+                            <input type="radio" name="docTheme" value="sage">
+                            <span class="theme-swatch" data-palette="sage" aria-hidden="true"></span>
+                            <span>Sage</span>
+                        </label>
+                        <label class="theme-choice">
+                            <input type="radio" name="docTheme" value="berry">
+                            <span class="theme-swatch" data-palette="berry" aria-hidden="true"></span>
+                            <span>Berry</span>
+                        </label>
+                        <label class="theme-choice">
+                            <input type="radio" name="docTheme" value="slate">
+                            <span class="theme-swatch" data-palette="slate" aria-hidden="true"></span>
+                            <span>Slate</span>
+                        </label>
+                        <label class="theme-choice">
+                            <input type="radio" name="docTheme" value="custom">
+                            <span id="customThemeSwatch" class="theme-swatch custom-swatch" aria-hidden="true"></span>
+                            <span>Custom</span>
+                        </label>
+                    </div>
+                </fieldset>
+                <div class="custom-theme-control">
+                    <p class="custom-theme-title">Make your own</p>
+                    <p class="muted">Pick a color or browse palettes online, then enter its hex code.</p>
+                    <div class="custom-color-fields">
+                        <label class="color-input-label" for="customThemeColor">Color
+                            <input id="customThemeColor" type="color" value="#183d33">
+                        </label>
+                        <label class="hex-input-label" for="customThemeHex">Hex code
+                            <input id="customThemeHex" type="text" value="#183d33" maxlength="7" placeholder="#183d33" autocomplete="off">
+                        </label>
+                        <button type="button" id="applyCustomTheme" class="secondary">Apply</button>
+                    </div>
+                    <a class="palette-link" href="https://coolors.co/palettes/trending" target="_blank" rel="noopener noreferrer">Browse color palettes online <span aria-hidden="true">↗</span></a>
+                    <p id="customThemeError" class="auth-error" role="alert" hidden>Enter a valid 6-digit hex color, such as #AABBCC.</p>
+                </div>
+                <h3 class="style-subheading">Document layout</h3>
+                <p class="muted">Choose how your invoice or receipt is arranged.</p>
+                <fieldset class="layout-style-picker">
+                    <legend class="sr-only">Document layout</legend>
+                    <div class="layout-style-grid">
+                        <label class="layout-choice">
+                            <input type="radio" name="docLayout" value="studio" checked>
+                            <span class="layout-thumb" data-style="studio" aria-hidden="true">
+                                <span class="thumb-brand"></span><span class="thumb-heading"></span><span class="thumb-lines"></span><span class="thumb-table"></span>
+                            </span>
+                            <span class="layout-name">Studio</span>
+                        </label>
+                        <label class="layout-choice">
+                            <input type="radio" name="docLayout" value="banner">
+                            <span class="layout-thumb" data-style="banner" aria-hidden="true">
+                                <span class="thumb-brand"></span><span class="thumb-heading"></span><span class="thumb-lines"></span><span class="thumb-table"></span>
+                            </span>
+                            <span class="layout-name">Banner</span>
+                        </label>
+                        <label class="layout-choice">
+                            <input type="radio" name="docLayout" value="minimal">
+                            <span class="layout-thumb" data-style="minimal" aria-hidden="true">
+                                <span class="thumb-brand"></span><span class="thumb-heading"></span><span class="thumb-lines"></span><span class="thumb-table"></span>
+                            </span>
+                            <span class="layout-name">Minimal</span>
+                        </label>
+                        <label class="layout-choice">
+                            <input type="radio" name="docLayout" value="editorial">
+                            <span class="layout-thumb" data-style="editorial" aria-hidden="true">
+                                <span class="thumb-brand"></span><span class="thumb-heading"></span><span class="thumb-lines"></span><span class="thumb-table"></span>
+                            </span>
+                            <span class="layout-name">Editorial</span>
+                        </label>
+                        <label class="layout-choice">
+                            <input type="radio" name="docLayout" value="compact">
+                            <span class="layout-thumb" data-style="compact" aria-hidden="true">
+                                <span class="thumb-brand"></span><span class="thumb-heading"></span><span class="thumb-lines"></span><span class="thumb-table"></span>
+                            </span>
+                            <span class="layout-name">Compact</span>
+                        </label>
+                        <label class="layout-choice">
+                            <input type="radio" name="docLayout" value="ledger">
+                            <span class="layout-thumb" data-style="ledger" aria-hidden="true">
+                                <span class="thumb-brand"></span><span class="thumb-heading"></span><span class="thumb-lines"></span><span class="thumb-table"></span>
+                            </span>
+                            <span class="layout-name">Ledger</span>
+                        </label>
+                        <label class="layout-choice">
+                            <input type="radio" name="docLayout" value="split">
+                            <span class="layout-thumb" data-style="split" aria-hidden="true">
+                                <span class="thumb-brand"></span><span class="thumb-heading"></span><span class="thumb-lines"></span><span class="thumb-table"></span>
+                            </span>
+                            <span class="layout-name">Split</span>
+                        </label>
+                        <label class="layout-choice">
+                            <input type="radio" name="docLayout" value="framed">
+                            <span class="layout-thumb" data-style="framed" aria-hidden="true">
+                                <span class="thumb-brand"></span><span class="thumb-heading"></span><span class="thumb-lines"></span><span class="thumb-table"></span>
+                            </span>
+                            <span class="layout-name">Framed</span>
+                        </label>
+                        <label class="layout-choice">
+                            <input type="radio" name="docLayout" value="formal">
+                            <span class="layout-thumb" data-style="formal" aria-hidden="true">
+                                <span class="thumb-brand"></span><span class="thumb-heading"></span><span class="thumb-lines"></span><span class="thumb-table"></span>
+                            </span>
+                            <span class="layout-name">Formal</span>
+                        </label>
+                    </div>
+                </fieldset>
+            </section>
+
+            <section id="itemsPanel" class="panel">
+                <h2><span class="panel-step" aria-hidden="true">05</span>Items</h2>
+                <p class="panel-intro">List each service and price so every total is easy to understand.</p>
+                <div id="itemsBox"></div>
+                <button type="button" id="addItemBtn" class="secondary">+ Add item</button>
+
+                <div class="grid2 top-gap">
+                    <div>
+                        <label for="discount">Discount (₦)</label>
+                        <input id="discount" type="number" min="0" step="any" value="0" inputmode="decimal">
+                    </div>
+                    <div>
+                        <label for="amountPaid">Amount paid (₦)</label>
+                        <input id="amountPaid" type="number" min="0" step="any" inputmode="decimal" placeholder="">
+                        <small class="muted" id="paidHint"></small>
+                    </div>
+                </div>
+
+                <label class="check"><input id="vatOn" type="checkbox"> Add VAT</label>
+                <div id="vatRow" hidden>
+                    <label for="vatRate">VAT rate (%)</label>
+                    <input id="vatRate" type="number" min="0" step="any" value="7.5" inputmode="decimal">
+                </div>
+            </section>
+
+            <section id="paymentPanel" class="panel">
+                <h2><span class="panel-step" aria-hidden="true">06</span>Payment details &amp; notes</h2>
+                <p class="panel-intro">Make the next step obvious with payment details and a note in your own words.</p>
+                <label for="bankName">Bank</label>
+                <input id="bankName" type="text" placeholder="Bank name">
+                <div class="grid2">
+                    <div>
+                        <label for="accName">Account name</label>
+                        <input id="accName" type="text">
+                    </div>
+                    <div>
+                        <label for="accNumber">Account number</label>
+                        <input id="accNumber" type="text" inputmode="numeric">
+                    </div>
+                </div>
+                <label for="notes">Notes</label>
+                <textarea id="notes" rows="2"></textarea>
+                <label for="footerText">Document footer (optional)</label>
+                <textarea id="footerText" rows="2" placeholder="A short thank-you, terms, or contact reminder"></textarea>
+                <small class="muted footer-hint">Appears at the bottom of the document.</small>
+            </section>
+
+            <section id="actionsPanel" class="panel">
+                <h2><span class="panel-step" aria-hidden="true">07</span>Actions</h2>
+                <p class="panel-intro">Give it one last look, then save it or print a customer-ready copy.</p>
+                <div class="actions">
+                    <button type="button" class="secondary preview-document-btn">Preview document</button>
+                    <button type="button" id="printBtn" class="primary">Print / Save as PDF</button>
+                    <button type="button" id="saveBtn" class="secondary">Save to history</button>
+                    <button type="button" id="newBtn" class="secondary">New document</button>
+                </div>
+            </section>
+
+            <section id="historyPanel" class="panel">
+                <h2><span class="panel-step" aria-hidden="true">08</span>Saved documents</h2>
+                <p class="panel-intro">Find, reuse, and manage the invoices and receipts you've saved here.</p>
+                <div class="backup-tools">
+                    <button type="button" id="exportBackupBtn" class="secondary">Download backup</button>
+                    <button type="button" id="importBackupBtn" class="secondary">Restore backup</button>
+                    <input type="file" id="backupFile" accept=".json,application/json" hidden>
+                </div>
+                <p class="muted backup-hint">Backups include your business profile and saved documents, not your sign-in. Keep the file somewhere private.</p>
+                <p id="backupMessage" class="backup-message" role="status" aria-live="polite" hidden></p>
+                <div class="history-controls">
+                    <label class="sr-only" for="historySearch">Search saved documents</label>
+                    <input id="historySearch" type="search" placeholder="Search number, customer, or email">
+                    <label class="sr-only" for="historyFilter">Filter saved documents</label>
+                    <select id="historyFilter">
+                        <option value="all">All documents</option>
+                        <option value="invoice">Invoices</option>
+                        <option value="receipt">Receipts</option>
+                        <option value="overdue">Overdue invoices</option>
+                    </select>
+                </div>
+                <p id="historyCount" class="muted history-count" aria-live="polite"></p>
+                <ul id="savedList"></ul>
+                <p id="noSaved" class="empty">Your history is ready for its first invoice or receipt.</p>
+                <p id="noResults" class="empty" hidden>Try another search or filter to find that document.</p>
+            </section>
+        </div>
+    </div>
+
+    <section id="previewPage" class="preview-page" aria-labelledby="previewPageTitle" hidden>
+        <div class="preview-page-toolbar no-print">
+            <div>
+                <p class="eyebrow">DOCUMENT PREVIEW</p>
+                <h2 id="previewPageTitle">Preview document</h2>
+                <p class="muted">See the finished page as your customer will, before you send it.</p>
+            </div>
+            <div class="preview-page-actions">
+                <button type="button" id="backToEditBtn" class="secondary">Back to editing</button>
+                <button type="button" id="previewPrintBtn" class="primary">Print / Save as PDF</button>
+            </div>
+        </div>
+        <div id="previewArea">
+            <p class="preview-label no-print"><span class="live-indicator"></span> LIVE PREVIEW <span class="preview-hint">Updates as you type</span></p>
+            <div id="preview" class="sheet"></div>
+        </div>
+    </section>
+
+    <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
